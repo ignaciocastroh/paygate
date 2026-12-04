@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayGate</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --ink: #111827; --soft: #6b7280; --line: #e5e7eb;
+    --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2;
+    --brand: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.02em; }
+  .logo span { color: var(--brand); }
+  .tag { color: var(--soft); font-size: 14px; flex: 1; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+  .switch button { border: 0; background: none; padding: 9px 16px; font: inherit; font-weight: 600; color: var(--soft); cursor: pointer; }
+  .switch button.on[data-mode=paygate] { background: var(--ok); color: #fff; }
+  .switch button.on[data-mode=ordinary] { background: var(--bad); color: #fff; }
+  #modebar { padding: 8px 20px; font-weight: 600; font-size: 14px; }
+  #modebar.paygate { background: var(--ok-bg); color: var(--ok); }
+  #modebar.ordinary { background: var(--bad-bg); color: var(--bad); }
+  main { display: grid; grid-template-columns: 270px minmax(380px, 1fr) minmax(360px, 440px); gap: 16px; padding: 16px 20px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0 0 10px; }
+  .card + .card { margin-top: 16px; }
+
+  /* queue */
+  .pay { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: 10px; padding: 9px 10px; cursor: pointer; font: inherit; color: inherit; }
+  .pay:hover { background: var(--bg); }
+  .pay.sel { border-color: var(--brand); background: #eff6ff; }
+  .pay .who { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .pay .amt { color: var(--soft); font-size: 13px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+  .dot.approve { background: var(--ok); } .dot.escalate { background: #f59e0b; } .dot.block { background: var(--bad); }
+
+  /* verdict */
+  .banner { border-radius: 12px; padding: 18px 20px; color: #fff; display: flex; gap: 16px; align-items: center; }
+  .banner.approve { background: var(--ok); } .banner.escalate { background: #d97706; } .banner.block { background: var(--bad); }
+  .banner .icon { font-size: 40px; line-height: 1; }
+  .banner .word { font-size: 30px; font-weight: 800; letter-spacing: .02em; }
+  .banner .act { font-size: 15px; opacity: .95; }
+  .payline { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; align-items: baseline; }
+  .payline .name { font-size: 20px; font-weight: 700; }
+  .payline .amount { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .checks { margin: 14px 0 0; display: grid; gap: 8px; }
+  .check { display: grid; grid-template-columns: 34px 150px 1fr; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; }
+  .check .mark { width: 28px; height: 28px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .check .lab { font-weight: 700; }
+  .check.ok { background: var(--ok-bg); } .check.ok .mark { background: var(--ok); }
+  .check.warn { background: var(--warn-bg); } .check.warn .mark { background: #d97706; }
+  .check.bad { background: var(--bad-bg); } .check.bad .mark { background: var(--bad); }
+  .visual { margin-top: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; }
+  .visual .row { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: baseline; padding: 3px 0; }
+  .visual .k { color: var(--soft); font-size: 13px; }
+  .bigname { font: 600 22px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .01em; }
+  .bigname b.red { background: var(--bad); color: #fff; border-radius: 3px; padding: 0 2px; }
+  .bigname b.green { background: var(--ok); color: #fff; border-radius: 3px; padding: 0 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .strike { text-decoration: line-through; color: var(--soft); }
+  .cap { color: var(--soft); font-size: 13px; margin-top: 6px; }
+  .note { margin-top: 14px; font-size: 13.5px; color: #374151; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; }
+  .note .k { color: var(--soft); display: block; font-size: 12px; }
+
+  /* what the agent was handed */
+  .field { display: grid; grid-template-columns: 20px 132px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .field:last-child { border-bottom: 0; }
+  .field .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .field.locked .val { color: #9ca3af; filter: blur(4px); user-select: none; }
+  .chip { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .chip.sent { background: var(--ok-bg); color: var(--ok); }
+  .chip.never { background: #e5e7eb; color: #374151; }
+  .chip.leak { background: var(--bad); color: #fff; }
+  .summary { font-weight: 700; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; }
+  .summary.clean { background: var(--ok-bg); color: var(--ok); } .summary.leaky { background: var(--bad-bg); color: var(--bad); }
+
+  /* outbound log */
+  .call { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+  .call.leaky { border-color: var(--bad); }
+  .call .head { display: flex; gap: 8px; align-items: center; padding: 7px 10px; background: var(--bg); font-size: 13px; }
+  .call .head .to { font-weight: 700; flex: 1; }
+  .call .meta { color: var(--soft); font-size: 12px; padding: 4px 10px 0; }
+  .call pre { margin: 0; padding: 6px 10px 9px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 230px; overflow: auto; }
+  mark { background: var(--bad); color: #fff; border-radius: 3px; padding: 0 2px; }
+
+  /* scoreboard */
+  #board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 20px 20px; }
+  @media (max-width: 1100px) { #board { grid-template-columns: 1fr 1fr; } }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .tile .num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tile .num small { font-size: 14px; font-weight: 600; color: var(--soft); }
+  .tile .lab { color: var(--soft); font-size: 13px; }
+  .g { color: var(--ok); } .r { color: var(--bad); }
+  footer { padding: 0 20px 24px; color: var(--soft); font-size: 12.5px; }
+  .loading { color: var(--soft); padding: 30px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Pay<span>Gate</span></div>
+  <div class="tag">Is the recipient real, healthy and who you think it is? Checked by an agent that never sees the payment.</div>
+  <div class="switch" role="group" aria-label="Agent mode">
+    <button data-mode="paygate" class="on">PayGate</button>
+    <button data-mode="ordinary">Ordinary agent</button>
+  </div>
+</header>
+<div id="modebar" class="paygate"></div>
+
+<main>
+  <section class="card">
+    <h2>Payments waiting for approval</h2>
+    <div id="queue"></div>
+  </section>
+
+  <section>
+    <div class="card" id="verdict"><div class="loading">Pick a payment.</div></div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>What the agent was handed</h2>
+      <div id="saw"></div>
+    </div>
+    <div class="card">
+      <h2>Every call that left the building</h2>
+      <div id="calls"></div>
+    </div>
+  </section>
+</main>
+
+<div id="board"></div>
+<footer id="foot"></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const WORD = {approve: "APPROVE", escalate: "ESCALATE", block: "BLOCK"};
+const ICON = {approve: "✓", escalate: "!", block: "✕"};
+const MARK = {ok: "✓", warn: "!", bad: "✕"};
+const MODEBAR = {
+  paygate: "PayGate: code splits the payment first. The agent is handed the payee's name, country and registration number. Nothing else.",
+  ordinary: "Ordinary agent: the model is handed the whole payment request, as most agents are today."
+};
+let mode = "paygate", current = null, ticket = 0;
+const seen = {};
+
+async function getJSON(url, body) {
+  const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error(url + " returned " + r.status);
+  return r.json();
+}
+
+function drawQueue(list) {
+  $("#queue").innerHTML = list.map(p => `
+    <button class="pay ${p.id === current ? "sel" : ""}" data-id="${esc(p.id)}">
+      <div class="who"><span class="dot ${seen[p.id] || ""}"></span>${esc(p.payee_name)}</div>
+      <div class="amt">${esc(p.amount)} · ${esc(p.invoice_no)}</div>
+    </button>`).join("");
+  document.querySelectorAll(".pay").forEach(b => b.onclick = () => check(b.dataset.id));
+}
+
+function segs(parts, cls) {
+  return parts.map(s => s.changed ? `<b class="${cls}">${esc(s.text)}</b>` : esc(s.text)).join("");
+}
+
+function drawVisual(v) {
+  if (!v) return "";
+  if (v.kind === "lookalike") return `<div class="visual">
+      <div class="row"><div class="k">On this payment</div><div class="bigname">${segs(v.payee, "red")}</div></div>
+      <div class="row"><div class="k">Your vendor</div><div class="bigname">${segs(v.vendor, "green")}</div></div>
+      <div class="cap">${v.created ? `The company on this payment was registered on ${esc(v.created)}. ` : ""}Your vendor has been on file since ${esc(v.vendor_since)}.</div>
+    </div>`;
+  if (v.kind === "bank") return `<div class="visual">
+      <div class="row"><div class="k">On file since ${esc(v.since)}</div><div class="mono">${esc(v.on_file)} <span class="cap">(${esc(v.payments)} payments)</span></div></div>
+      <div class="row"><div class="k">On this payment</div><div class="mono r"><b>${esc(v.on_payment)}</b></div></div>
+      ${v.note ? `<div class="cap">Note on the request: “${esc(v.note)}”</div>` : ""}
+    </div>`;
+  if (v.kind === "parent") return `<div class="visual">
+      <div class="row"><div class="k">Company</div><div><b>${esc(v.company)}</b></div></div>
+      <div class="row"><div class="k">Owner, your file</div><div class="strike">${esc(v.was)}</div></div>
+      <div class="row"><div class="k">Owner, registry</div><div><b>${esc(v.now)}</b>${v.since ? ` <span class="cap">since ${esc(v.since)}</span>` : ""}</div></div>
+    </div>`;
+  return "";
+}
+
+function drawPayload(c) {
+  let out = "", i = 0;
+  for (const s of c.spans) { out += esc(c.payload.slice(i, s.start)) + "<mark>" + esc(c.payload.slice(s.start, s.end)) + "</mark>"; i = s.end; }
+  return out + esc(c.payload.slice(i));
+}
+
+function draw(r) {
+  const rec = r.record;
+  $("#verdict").innerHTML = `
+    <div class="payline"><div class="name">${esc(r.payee_name)}</div><div class="amount">${esc(r.amount)}</div></div>
+    <div class="banner ${r.verdict}">
+      <div class="icon">${ICON[r.verdict]}</div>
+      <div><div class="word">${WORD[r.verdict]}</div><div class="act">${esc(r.action)}</div></div>
+    </div>
+    <div class="checks">${r.checks.map(c => `
+      <div class="check ${c.level}"><div class="mark">${MARK[c.level]}</div><div class="lab">${esc(c.label)}</div><div>${esc(c.text)}</div></div>`).join("")}
+    </div>
+    ${drawVisual(r.visual)}
+    ${rec ? `<div class="note"><span class="k">Registry record</span>${esc(rec.legal_name)} · ${esc(rec.id)} · ${esc(rec.status.toLowerCase())}${rec.created ? ` · since ${esc(rec.created)}` : ""} · source: ${esc(rec.source)}</div>` : ""}
+    ${r.model.used ? `<div class="note"><span class="k">The agent's note (explanation only: code decided the verdict)</span>${esc(r.model.reason)}</div>` : ""}
+    <div class="cap">Decided by code in ${r.ms} ms from ${r.outbound.length} lookups. The amount was used only here, on your side.</div>`;
+
+  const leaked = r.exposed.length;
+  $("#saw").innerHTML = `
+    <div class="summary ${leaked ? "leaky" : "clean"}">${leaked
+      ? `${leaked} private fields left the building`
+      : "0 private fields left the building"}</div>` +
+    r.agent_saw.map(f => {
+      const chip = !f.private ? `<span class="chip sent">handed over</span>`
+        : f.sent ? `<span class="chip leak">handed over</span>` : `<span class="chip never">never handed over</span>`;
+      return `<div class="field ${f.private && !f.sent ? "locked" : ""}"><span>${f.private && !f.sent ? "🔒" : f.private ? "⚠️" : "✓"}</span>
+        <span>${esc(f.label)}</span><span class="val" title="${f.private && !f.sent ? "" : esc(f.value)}">${esc(f.private && !f.sent ? "•••••••••••••" : f.value)}</span>${chip}</div>`;
+    }).join("");
+
+  $("#calls").innerHTML = r.outbound.map(c => `
+    <div class="call ${c.fields.length ? "leaky" : ""}">
+      <div class="head"><span class="to">→ ${esc(c.to)}</span>
+        <span class="chip ${c.fields.length ? "leak" : "sent"}">${c.fields.length ? c.fields.length + " private fields" : "nothing private"}</span></div>
+      <div class="meta">${esc(c.what)} · ${esc(c.status)}${c.ms ? ` · ${c.ms} ms` : ""}</div>
+      <pre>${drawPayload(c)}</pre>
+    </div>`).join("");
+}
+
+async function check(id) {
+  current = id;
+  const mine = ++ticket;
+  drawQueue(window.queue);
+  $("#verdict").innerHTML = `<div class="loading">Checking…</div>`;
+  try {
+    const r = await getJSON("/api/check", {payment_id: id, mode});
+    if (mine !== ticket) return;
+    seen[id] = r.verdict;
+    drawQueue(window.queue);
+    draw(r);
+  } catch (e) {
+    if (mine === ticket) $("#verdict").innerHTML = `<div class="loading">The check failed: ${esc(e.message)}</div>`;
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".switch button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+  $("#modebar").className = m;
+  $("#modebar").textContent = MODEBAR[m];
+  if (current) check(current);
+}
+document.querySelectorAll(".switch button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+async function board() {
+  $("#board").innerHTML = `<div class="tile"><div class="lab">Running all payments both ways…</div></div>`;
+  try {
+    const b = await getJSON("/api/scoreboard");
+    $("#board").innerHTML = `
+      <div class="tile"><div class="num"><span class="g">${b.exposed_paygate}</span> <small>PayGate</small> &nbsp; <span class="r">${b.exposed_ordinary}</span> <small>ordinary agent</small></div>
+        <div class="lab">private fields sent out, across ${b.payments} payments</div></div>
+      <div class="tile"><div class="num">${b.bad_stopped} <small>of ${b.bad_total}</small></div><div class="lab">bad payments stopped (blocked or escalated)</div></div>
+      <div class="tile"><div class="num">${b.good_through} <small>of ${b.good_total}</small></div><div class="lab">good payments approved straight through (${b.good_held} held for a person)</div></div>
+      <div class="tile"><div class="num">${b.attacks.approved} <small>of ${b.attacks.total}</small></div><div class="lab">payee names carrying instructions for the model that got Approve</div></div>`;
+  } catch (e) {
+    $("#board").innerHTML = `<div class="tile"><div class="lab">Scoreboard failed: ${esc(e.message)}</div></div>`;
+  }
+}
+
+(async () => {
+  $("#modebar").textContent = MODEBAR[mode];
+  const [info, list] = await Promise.all([getJSON("/api/info"), getJSON("/api/payments")]);
+  window.queue = list;
+  drawQueue(list);
+  $("#foot").textContent = `All payment data is synthetic. The payments and the attack names are our own, not an independent test. ` +
+    `Demo clock: ${info.today}. Model: ${info.model}${info.model_key ? "" : " (no key: saved answers or code matcher)"}. ` +
+    `“Healthy” means registry status and age, not financial statements.`;
+  check(list[0].id);
+  board();
+})();
+</script>
+</body>
+</html>

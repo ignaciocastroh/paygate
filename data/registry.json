@@ -1,0 +1,9 @@
+[
+ {"id": "US-DE-4471203", "legal_name": "Acme Supply Partners LLC", "country": "US", "status": "ACTIVE", "created": "2011-05-17", "ended": null, "registration_status": "ISSUED", "parent": null, "source": "Demo registry (invented record)"},
+ {"id": "US-WY-2026-001187", "legal_name": "Acrne Supply Partners LLC", "country": "US", "status": "ACTIVE", "created": "2026-11-13", "ended": null, "registration_status": "ISSUED", "parent": null, "source": "Demo registry (invented record)"},
+ {"id": "DE-HRB-88214", "legal_name": "Nordhaven Logistics GmbH", "country": "DE", "status": "ACTIVE", "created": "2004-09-01", "ended": null, "registration_status": "ISSUED", "parent": null, "source": "Demo registry (invented record)"},
+ {"id": "GB-07731945", "legal_name": "Halcyon Packaging Ltd", "country": "GB", "status": "ACTIVE", "created": "2011-08-10", "ended": null, "registration_status": "ISSUED", "parent": {"name": "Meridian Industrial Holdings plc", "since": "2026-10-20"}, "source": "Demo registry (invented record)"},
+ {"id": "NL-KVK-60412277", "legal_name": "Brightwater Components B.V.", "country": "NL", "status": "DISSOLVED", "created": "2014-04-02", "ended": "2026-09-30", "registration_status": "RETIRED", "parent": null, "source": "Demo registry (invented record)"},
+ {"id": "US-OR-1182390", "legal_name": "Lumen Office Supplies Inc", "country": "US", "status": "ACTIVE", "created": "2016-02-08", "ended": null, "registration_status": "ISSUED", "parent": null, "source": "Demo registry (invented record)"},
+ {"id": "W38RGI023J3WT1HWRP32", "legal_name": "Siemens Aktiengesellschaft", "country": "DE", "status": "ACTIVE", "created": "1996-08-27", "ended": null, "registration_status": "ISSUED", "parent": null, "source": "GLEIF (copy saved 4 Dec 2026, used only if the live call fails)"}
+]

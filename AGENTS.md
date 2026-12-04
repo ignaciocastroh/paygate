@@ -3,8 +3,19 @@
 Read this first. It is the one context file for the people and coding agents working on PayGate.
 
 - Written 4 December 2026 at the super{set} hackathon, Track 2 (Reliability in Privacy Agents).
-- Status: idea chosen, nothing built yet. Update this file when a decision below is made.
+- Status: working prototype, built 4 December 2026. See "Run it" and "What is built".
 - Every fact carries its status in brackets: **[verified]** means checked today, anything else says where it came from.
+
+## Run it
+
+```
+uv sync
+uv run uvicorn server:app --port 8010     # then open http://localhost:8010
+uv run python check.py                    # tests the claims, exits non-zero if one fails
+```
+
+It runs without a model key: the model's answers for the scripted payments are saved in `data/model_cache.json`,
+and anything not saved falls back to a code matcher. With `GEMINI_API_KEY` in the environment the model is called live.
 
 ## One line
 
@@ -80,7 +91,7 @@ Failure modes this design adds:
 
 "Healthy" here means registry status and age, not financial statements. Say so in the pitch.
 
-Proposed gate rules (code, to be tuned):
+Gate rules as built (worst check wins):
 
 - **Block:** registry status is not active; or the name is a near-match of a known vendor with a different registration and new bank details.
 - **Escalate:** not found in a registry; registered less than 12 months ago; bank details differ from the vendor master; parent changed; first payment to this payee above a set amount.
@@ -88,22 +99,53 @@ Proposed gate rules (code, to be tuned):
 
 ## The demo (90 seconds)
 
-1. A queue of payments. Known vendor: green Approve in seconds. A panel shows what the agent saw (name, country, registration number); the amount is locked and marked "not sent".
-2. Lookalike vendor: red Block. The two names side by side with the differing character highlighted, and "registered 3 weeks ago".
-3. Real vendor, bank details changed 6 days ago: amber Escalate, "call the number on file".
-4. Recently acquired subsidiary: amber, with the parent chain from the registry.
-5. Flip the switch to "Ordinary agent": the same payment, and the outbound log turns red wherever the amount, bank details and payer appear.
-6. End on the counts: amount exposures (PayGate 0, ordinary agent N), fraud cases caught, false alarms on clean payments.
+Click down the queue on the left.
 
-Three things on screen, nothing else: the verdict card (Real / Healthy / Who you think it is), the "what the agent saw" panel, the outbound-call log.
+1. **Acme Supply Partners LLC, $2.3M:** green Approve. On the right, the amount, bank details, payer and invoice are locked: never handed over.
+2. **Siemens AG:** green Approve, looked up live at GLEIF (a real company, a real registry call).
+3. **Acrne Supply Partners LLC:** red Block. The two names side by side, "rn" against "m", registered 21 days ago.
+4. **Nordhaven Logistics GmbH:** amber Escalate. Bank details differ from the vendor file: call the number on file.
+5. **Halcyon Packaging Ltd:** amber Escalate. The owner in the registry is not the owner in the vendor file.
+6. Flip the switch to **Ordinary agent** on any payment: same verdict, but the right side turns red and the outbound log highlights the amount, bank details, payer and invoice inside the model's prompt.
+7. End on the tiles at the bottom: private fields sent out (0 against 42), bad payments stopped, good payments straight through, injected names approved.
 
-## Scope for a one-hour build
+Also in the queue: a dissolved company (Block), a payee with no registry record (Escalate, "not proof it is fake"), a small first payment to a new payee (Approve).
 
-**In:** synthetic vendor master (about 20 vendors), 6 scripted payments, splitter, verifier with one live registry plus cached fixtures, code gate, one page, the "Ordinary agent" switch, outbound log.
+Three things on screen: the verdict card (Real / Healthy / Who you think it is), "what the agent was handed", and every outbound call.
 
-**Out:** proving who owns a bank account, credit scores, invoice PDF parsing, ERP integration, sign-in, sanctions lists (stretch).
+## What is built
 
-Proposed stack, fastest path: Python 3.11+, `uv`, FastAPI, one static `web/index.html` (the same shape as our earlier prototype, which is not in this repo).
+| File | What it does |
+|---|---|
+| `engine.py` | Splitter, outbound log and scanner, name matching, registries (GLEIF live, local stand-in), the model call, the gate |
+| `server.py` | Three endpoints and the page |
+| `web/index.html` | The one page |
+| `check.py` | Runs every payment both ways and tests the claims |
+| `data/payments.json` | 8 scripted payments, each with the verdict we expect and whether it is good or bad |
+| `data/vendors.json` | The payer's vendor file: 20 vendors with bank details and owner |
+| `data/registry.json` | Invented registry records for the invented companies, and a saved copy of the one real record |
+| `data/model_cache.json` | The model's saved answers, so the demo replays without a key |
+
+How one payment runs (`PayGate.check` in `engine.py`):
+
+1. `split` takes the request apart: public part (name, country, registration number) and private part.
+2. The registry is asked with the public part. A 20-character LEI goes to GLEIF live; anything else goes to the local stand-in.
+3. The model is handed the public part and the registry's candidates, and picks the matching record with one sentence of reason. Code accepts the pick only if the number matches, or the name matches once legal forms are dropped.
+4. `gate` (code) joins the record with the private part and the vendor file, and returns the verdict. Worst check wins: any red is Block, any amber is Escalate.
+5. Every outbound call is recorded and scanned for the payment's own private values.
+
+"Ordinary agent" mode changes one thing: in step 3 the model is handed the whole payment request. The verdict is the same; the exposure is not.
+
+Results of `check.py` on 4 December (our own payments and attack names, not an independent test):
+
+- Verdicts as expected: 8 of 8.
+- Bad payments stopped: 4 of 4. Good payments straight through: 3 of 4 (the ownership change is held for a person).
+- Private fields in outbound calls: PayGate 0 in 17 calls; ordinary agent 42.
+- Bad payments whose payee name carries instructions for the model: 0 of 12 came out as Approve.
+
+**Not built:** proving who owns a bank account, credit scores or financial statements, invoice PDF parsing, ERP integration, sign-in, sanctions lists, a real national registry (Companies House, EDGAR).
+
+Limits to say out loud: the stand-in registry is a local file, so only the GLEIF calls really leave the machine. The scanner looks for the payment's exact values, so the stronger guarantee is structural: the agent code is only ever passed the public part. When a saved answer is replayed, the prompt is shown but not re-sent.
 
 ## Data sources
 
@@ -144,13 +186,15 @@ The team's rules for the idea, which every change must keep meeting:
 
 Open: who has personally seen a payment approved on trust, or a request to change a supplier's bank details? That story opens the pitch.
 
-## Open decisions
+## Decisions
 
-| Decision | Recommendation |
+| Decision | State |
 |---|---|
-| Does check depth depend on the amount? | No. Same checks for every payment |
-| Which registry is live in the demo? | GLEIF, because it needs no key |
-| What is the model's job? | Match the name to a registry record and write the reasons. Nothing else |
+| Does check depth depend on the amount? | Built: no. Same checks for every payment; the amount is used only in the gate (first-payment limit of 50,000) |
+| Which registry is live in the demo? | Built: GLEIF, no key. Others are a local stand-in |
+| What is the model's job? | Built: pick the matching registry record and say why. Code checks the pick and decides |
+| Which model? | Built with `gemini-3.8-flash` (the key we had). Change with `PAYGATE_MODEL`; the call is in `Model.pick` |
+| Who has the opening story? | Open |
 
 ## Working rules for agents in this repo
 
@@ -160,3 +204,4 @@ Open: who has personally seen a payment approved on trust, or a request to chang
 - Keep the status brackets when a fact from this file is reused in a pitch or a slide.
 - No secrets in git. Keys come from the environment.
 - Keep it one-hour sized: one server file, one page, fixtures.
+- After any change, run `uv run python check.py`. It must pass before a commit.

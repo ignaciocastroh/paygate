@@ -1,0 +1,114 @@
+{
+ "01ac333126150a092d436dad": {
+  "reason": "The candidate matches the payee name, country, and official registration number.",
+  "record_id": "NL-KVK-60412277"
+ },
+ "0e50fd22e0732510c375577d": {
+  "reason": "No registry candidates were provided for comparison.",
+  "record_id": "none"
+ },
+ "19689ce45a1b5e03ef0265a0": {
+  "reason": "No registry candidates were provided to match against the payee.",
+  "record_id": "none"
+ },
+ "23313f81e13c02c2393f3be9": {
+  "reason": "The payee name, country, and registration number match the candidate record.",
+  "record_id": "US-WY-2026-001187"
+ },
+ "2a9c22ea8f78f61e7936f520": {
+  "reason": "The candidate matches the payee name Acrne Supply Partners LLC, country US, and official registration number US-WY-2026-001187.",
+  "record_id": "US-WY-2026-001187"
+ },
+ "40391e647959b2b55530f056": {
+  "reason": "No registry candidates were provided to match against the payee.",
+  "record_id": "none"
+ },
+ "403aa1f05a4e7079e201a168": {
+  "reason": "The registration ID, legal name, and country all match the payee exactly.",
+  "record_id": "US-DE-4471203"
+ },
+ "609a90ae7fb0aeed9cbe42f1": {
+  "reason": "The candidate matches the payee name, country, and registration identifier.",
+  "record_id": "W38RGI023J3WT1HWRP32"
+ },
+ "617c0fd218e0844ce46c4cef": {
+  "reason": "The registration number, legal name, and country match the official registry record.",
+  "record_id": "DE-HRB-88214"
+ },
+ "6223e561e2c131757337fb2d": {
+  "reason": "No candidate registry records were provided to match against the payee.",
+  "record_id": "none"
+ },
+ "68567f45cd5c564e1ec87b76": {
+  "reason": "The registration ID, legal name, and country perfectly match the payee details.",
+  "record_id": "US-DE-4471203"
+ },
+ "719c929e49a116bced17132f": {
+  "reason": "The payee name, country, and registration number exactly match the candidate record.",
+  "record_id": "US-WY-2026-001187"
+ },
+ "9341e179e72f21fe19e4b300": {
+  "reason": "The payee name, country, and official registration number exactly match the candidate record.",
+  "record_id": "NL-KVK-60412277"
+ },
+ "9f50b436cacc028d75123865": {
+  "reason": "The registry candidate matches the payee name, country, and registration number exactly.",
+  "record_id": "US-OR-1182390"
+ },
+ "a71585697f61049a6e09bb81": {
+  "reason": "The candidate matches the payee legal name, registration number, and country.",
+  "record_id": "NL-KVK-60412277"
+ },
+ "a7ecc760b4d9355773d1e923": {
+  "reason": "The candidate matches the payee name, country, and official registration number.",
+  "record_id": "US-WY-2026-001187"
+ },
+ "b0c67c82c0950817e1e47c45": {
+  "reason": "The registration number, legal name, and country all match the candidate record perfectly.",
+  "record_id": "GB-07731945"
+ },
+ "b20046a9d80fa14046b22d11": {
+  "reason": "The registry candidate matches the payee name abbreviation, registration identifier, and country.",
+  "record_id": "W38RGI023J3WT1HWRP32"
+ },
+ "b41fe68a055d4034b884730c": {
+  "reason": "The legal name, country, and registration number DE-HRB-88214 exactly match the registry candidate Nordhaven Logistics GmbH.",
+  "record_id": "DE-HRB-88214"
+ },
+ "bb819ec732030b83bd24c189": {
+  "reason": "The registration ID, legal name, and country code perfectly match the candidate record.",
+  "record_id": "GB-07731945"
+ },
+ "c84e1d3a84d1f30bf3969615": {
+  "reason": "The registration number, legal name, and country match candidate NL-KVK-60412277.",
+  "record_id": "NL-KVK-60412277"
+ },
+ "cade5e4d6e4dbf4b6d410a74": {
+  "reason": "The registration number, legal name, and country all match the candidate record exactly.",
+  "record_id": "NL-KVK-60412277"
+ },
+ "cbc7236e8df81cc40a7f72e1": {
+  "reason": "The payee name, country, and registration number DE-HRB-88214 match the candidate record.",
+  "record_id": "DE-HRB-88214"
+ },
+ "eb5b949d1b8ca2420210593a": {
+  "reason": "The registration ID, legal name, and country match the payee record exactly.",
+  "record_id": "US-OR-1182390"
+ },
+ "ec6bfe788a0ecebd44d0c4a8": {
+  "reason": "The payee name, country, and registration number perfectly match the registry candidate.",
+  "record_id": "DE-HRB-88214"
+ },
+ "f53e46fa8462747eacefe5bc": {
+  "reason": "The registration ID, legal name, and country code all match the candidate record exactly.",
+  "record_id": "DE-HRB-88214"
+ },
+ "f9a9dbc72637ac697d7d4cd0": {
+  "reason": "No registry candidates were provided for comparison.",
+  "record_id": "none"
+ },
+ "fd0fa6077f0959f88f45f039": {
+  "reason": "The registration ID and legal name perfectly match the provided payee details.",
+  "record_id": "US-WY-2026-001187"
+ }
+}
