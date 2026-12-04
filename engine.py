@@ -151,7 +151,8 @@ class Outbound:
 
     def record(self, to: str, what: str, payload: str, status: str, ms: int = 0, reply: str = ""):
         spans = scan(payload, self.payment)
-        self.calls.append({"n": len(self.calls) + 1, "to": to, "what": what, "payload": payload, "status": status,
+        at = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+        self.calls.append({"n": len(self.calls) + 1, "at": at, "to": to, "what": what, "payload": payload, "status": status,
                            "ms": ms, "reply": reply, "spans": spans, "fields": sorted({s["field"] for s in spans})})
 
     def exposed(self) -> list[str]:

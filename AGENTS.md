@@ -3,7 +3,7 @@
 Read this first. It is the one context file for the people and coding agents working on PayGate.
 
 - Written 4 December 2026 at the super{set} hackathon, Track 2 (Reliability in Privacy Agents).
-- Status: working prototype on real company data, built 4 December 2026. See "Run it" and "What is built".
+- Status: working prototype on real company data, built 4 December 2026. The page is a teammate's review desk on this engine: see "Two backends compared".
 - Every fact carries its status in brackets: **[verified]** means checked today, anything else says where it came from.
 
 ## Run it
@@ -101,16 +101,17 @@ Gate rules as built (worst check wins):
 
 ## The demo (90 seconds)
 
-The queue starts with software vendors. The page opens on Lovable AB.
+The case list starts with software vendors. The page opens on Lovable AB. Click a case, then **Verify recipient**.
 
-1. **Lovable AB:** green Approve. The EU VAT check confirms the number and the name, live. Amount, bank details, buyer and invoice lines are locked: never handed over.
+1. **Lovable AB:** green, ready for approval. The EU VAT check confirms the number and the name, live. On the right, amount, bank details, buyer and invoice lines are "kept in treasury".
 2. **Lovabel AB:** red Block. One letter changed; the VAT number belongs to "Lovable AB", and the bank details are not the ones on file.
 3. **Lovable Foundation:** amber Escalate. A real company in Liechtenstein that shares the name but is not the vendor. The table shows every identifier that differs.
 4. **Spotify AB (second one):** amber Escalate. Same real identity, different bank details: call the number on file.
 5. Flip the switch to **Ordinary agent**: same verdict, but the model's prompt now holds the amount, bank details, buyer and invoice lines, highlighted in red.
-6. End on the tiles at the bottom.
+6. Optional: **Demo controls**, change the amount, verify again. PayGate: "0 fields changed since version 1". Ordinary agent: the amount changed.
+7. End on the tiles at the bottom.
 
-Each verdict shows "What it really was" underneath, with the links to the official records the case was built from.
+Every sentence of a decision cites evidence records (REG-GLEIF, VAT-VIES, VENDOR-FILE, BANK-REF): click one to open the record, with its source and whether it was fetched live. Each verdict has "What it really was" underneath, with the links to the official records the case was built from.
 Also in the queue: borrowed identifiers (Mistral with SAP's LEI), dead companies (Truesec AB, Alfa Laval Tumba AB), a one-letter real twin (Afood AB against Axfood AB), an address moved to another country.
 
 ## What is built
@@ -118,8 +119,9 @@ Also in the queue: borrowed identifiers (Mistral with SAP's LEI), dead companies
 | File | What it does |
 |---|---|
 | `engine.py` | Splitter, outbound log and scanner, name matching, live registry calls (GLEIF, VIES), the model call, the gate |
-| `server.py` | Four endpoints and the page |
-| `web/index.html` | The one page |
+| `server.py` | Five endpoints, the page, and `run_view`, which turns an engine result into the review desk's shapes (decision, cited evidence records, request log) |
+| `web/index.html` | The review desk: the teammate's page ported to plain JavaScript, plus our visuals (bank and name comparisons, answer key, tiles, agent switch) |
+| `web/styles.css` | The teammate's stylesheet, unchanged |
 | `check.py` | Runs every invoice both ways and tests the claims |
 | `data/cases/*.json` | 29 test invoices on 18 real companies, plus the buyer's vendor file. Format in `data/cases/SCHEMA.md` |
 | `data/registry_cache.json` | The registries' saved answers, so the scoreboard and an offline demo can replay them |
@@ -164,6 +166,46 @@ Limits to say out loud:
 - When a saved answer is replayed, the request is shown but not re-sent.
 
 **Not built:** proof of bank-account ownership, credit scores or financial statements, PDF invoice parsing (invoices arrive as structured data), ERP integration, sign-in, sanctions lists.
+
+## Two backends compared
+
+A teammate built a second proposal for the same problem: `github.com/markfoth/SuperSet-AI-Agent` (read at commit `2871253`, 4 December). Everything in this table was read in the code of both repositories. [verified]
+
+| | Teammate's backend | This backend |
+|---|---|---|
+| Stack | Next.js, TypeScript, a SQLite file | Python, FastAPI, JSON files |
+| Suppliers | 5 cases: 4 invented suppliers and 1 real Colorado entity | 29 invoices on 18 real companies |
+| Registry | Colorado business-entity dataset: one lookup by entity number, returning name and status. The other 4 cases read a built-in register that always answers "Good Standing" | GLEIF by LEI, by registration number, by name and by similar name, plus the EU VAT check. All live |
+| Registry down | Saved answer if under 24 hours old, otherwise sent to review | Saved answer of any age, labelled "Saved answer" |
+| What the model is handed | Four coded fields (expected legal name, jurisdiction, name check, destination check), then coded tool results | The invoice's supplier name, country, registration number, LEI and VAT number, plus the registry's candidates |
+| The model's job | Claude with three read-only tools, up to three rounds; answers with a finding code and evidence ids | Gemini, one call: pick the matching registry record and say why |
+| Check on the model | The finding counts only if it equals what code works out from local facts and cites evidence ids that were really supplied | The pick counts only if the record is tied to the invoice by LEI, name or number. The gate is code |
+| Name problems covered | Approved trading name against affiliate, from a built-in onboarding record | Near copy, same name on another registered company, borrowed identifier, dead company, moved address: from registry answers |
+| Bank details | Whole routing and account number against the verified one | Whole account string against the vendor file |
+| Privacy proof | Compares what the model was handed between two versions of a payment: an amount-only edit changes 0 fields | Scans every outbound call for the invoice's own private values, and shows the "Ordinary agent" for contrast |
+| After the decision | Versions, recorded next actions (callback, exception, owner, queue), kept in SQLite | Was: the verdict only |
+| Financial warning | A built-in risk register | Registry status and age only |
+| Tests | 8 unit tests | `check.py` over the 29 invoices |
+
+**Finding:** the two are strong in different places. Theirs has the better desk (evidence you can open, versions, a recorded next step) on data that is invented apart from one registry status. Ours decides on live registry answers for real companies, but stopped at the verdict.
+
+Options for joining them:
+
+| Option | What it is | What it costs |
+|---|---|---|
+| 1. Do nothing | Two repositories, two demos | Their desk shows invented suppliers; our real-data check keeps a page with no evidence records or next step |
+| 2. Smallest fix (**done**) | Their review desk on this engine. From their backend we took: evidence records with ids, clauses that cite them, a Live or Saved-answer label, payment versions with the handed-over comparison, a recorded next action | Their React page was ported to plain JavaScript by hand, so later changes to their page do not arrive on their own |
+| 3. The underlying gap | Neither backend proves who owns the bank account, and neither has both real registries and a durable record. A product needs one store for versions and actions, the live registries, and an account-ownership check from the bank side | Not built |
+
+Not taken from their backend, and why:
+
+- **SQLite store:** versions and recorded actions here live in memory and are gone when the server restarts.
+- **24-hour limit on saved registry answers:** ours uses a saved answer of any age and labels it.
+- **Streaming the review step by step:** our check returns in one answer.
+- **Colorado register:** the one real source they have that we do not. It would add US state coverage. Not added.
+- **Financial warning row:** their data for it is built in, and we have no real source. The fourth row here is "Left treasury": the scanner's count.
+
+Failure modes this change adds: a stale saved registry answer can be used when a live call fails (labelled, no age limit); the demo controls let anyone edit the amount and destination, so the answer key under an edited version describes the invoice as written, and says so.
 
 ## Data sources
 
@@ -213,6 +255,7 @@ Open: who has personally seen a payment approved on trust, or a request to chang
 | What is the model's job? | Built: pick the matching registry record and say why. Code checks the pick and decides |
 | What are the test cases? | Built: 29 invoices on real companies, written by agents from live registry answers (`data/cases/`) |
 | Which model? | Built with `gemini-3.8-flash` (the key we had). Change with `PAYGATE_MODEL`; the call is in `Model.pick` |
+| Which page and which backend? | Built: the teammate's review desk on this engine (see "Two backends compared") |
 | Who has the opening story? | Open |
 
 ## Working rules for agents in this repo

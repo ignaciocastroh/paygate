@@ -4,6 +4,8 @@
 
 Built on 4 December 2026 at the super{set} hackathon, Track 2 (Reliability in Privacy Agents).
 
+The page is the treasury review desk from a teammate's proposal, [markfoth/SuperSet-AI-Agent](https://github.com/markfoth/SuperSet-AI-Agent), running on this repository's engine. How the two backends compare, and what was taken from each: [AGENTS.md](AGENTS.md#two-backends-compared).
+
 The test invoices name 18 real companies (Lovable, Spotify, Mistral, SAP, Maersk and others). Their identity facts come live from two official registries. Bank details and invoice contents are invented.
 
 ## Run it
@@ -29,7 +31,9 @@ invoice
 
 - **The model gathers, code decides.** The supplier name is written by a possible attacker. The model only picks the matching registry record and says why; code checks that pick and makes the decision.
 - **Private fields never leave.** Flip the switch to "Ordinary agent" to see the same check done the usual way: the model is handed the whole invoice, and the log shows the amount, bank details, buyer and invoice lines inside its prompt.
-- **Real data.** Each click calls GLEIF (the global legal-entity registry) and VIES (the EU VAT check) live.
+- **Real data.** Each "Verify recipient" calls GLEIF (the global legal-entity registry) and VIES (the EU VAT check) live.
+- **Evidence you can open.** Every sentence of a decision cites evidence records; each record names its source and says whether it was fetched live or read from a saved answer.
+- **Versions.** "Demo controls" edits the amount or the bank account and verifies again. With PayGate, an amount-only edit changes 0 fields of what the agent was handed.
 
 ## What the check script reports
 
@@ -51,6 +55,7 @@ Kinds of fake: swapped bank details, look-alike name, borrowed or invented ident
 - GLEIF covers only companies with an LEI and VIES only EU VAT numbers. A company in neither is escalated as "no record found".
 - A fake that copies a real, active company exactly, with no vendor history, is stopped only by the first-payment limit. Proof of who owns a bank account is not built.
 - "Healthy" means registry status and age, not financial statements.
+- Versions and recorded next actions are kept in memory and are gone when the server restarts.
 - Not built: sanctions lists, PDF invoice parsing, ERP integration, sign-in.
 
 Project context, decisions and open questions: [AGENTS.md](AGENTS.md).
