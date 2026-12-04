@@ -3,7 +3,7 @@
 Read this first. It is the one context file for the people and coding agents working on PayGate.
 
 - Written 4 December 2026 at the super{set} hackathon, Track 2 (Reliability in Privacy Agents).
-- Status: working prototype, built 4 December 2026. See "Run it" and "What is built".
+- Status: working prototype on real company data, built 4 December 2026. See "Run it" and "What is built".
 - Every fact carries its status in brackets: **[verified]** means checked today, anything else says where it came from.
 
 ## Run it
@@ -83,77 +83,95 @@ Failure modes this design adds:
 
 ## The three checks
 
-| Check | Question | Signals in the one-hour build |
-|---|---|---|
-| Real | Does it exist in an official registry? | Registry record found, status active |
-| Healthy | Is it a going concern? | Not dissolved or in liquidation, age of the company, registration not lapsed |
-| Who you think it is | Is it the vendor you have paid before? | Exact legal name against the vendor master, lookalike names, bank details changed, parent company changed |
+Input is an invoice. Every supplier is a real company; the checks call two official, keyless registries live.
 
-"Healthy" here means registry status and age, not financial statements. Say so in the pitch.
+| Check | Question | Signals |
+|---|---|---|
+| Real | Does the identity on the invoice exist, and do its parts agree with the official records? | LEI exists; the name, registration number and country match the registry record; the VAT number is valid and held by that name; registry status active |
+| Healthy | Is it a going concern? | Not inactive, age of the company |
+| Who you think it is | Is it the vendor you have paid before? | Identifiers against the vendor file, bank details against the ones on file, a near copy of a vendor's name, the same name on a different registered company, first payment above 50,000 |
+
+"Healthy" means registry status and age, not financial statements. Say so in the pitch.
 
 Gate rules as built (worst check wins):
 
-- **Block:** registry status is not active; or the name is a near-match of a known vendor with a different registration and new bank details.
-- **Escalate:** not found in a registry; registered less than 12 months ago; bank details differ from the vendor master; parent changed; first payment to this payee above a set amount.
-- **Approve:** known vendor, active, exact name, same bank details.
+- **Block:** the LEI does not exist; an identifier belongs to a different company; the VAT number is not valid; the name is one or two characters away from the registered name or from a vendor's name; the registry says inactive.
+- **Escalate:** no record found; registered less than 12 months ago; the registration number or country differs from the registry; bank details differ from the vendor file; the same name on a different registered company; first payment at or above 50,000.
+- **Approve:** identity confirmed by a registry, and either a vendor on file with the same bank details or a small first payment.
 
 ## The demo (90 seconds)
 
-Click down the queue on the left.
+The queue starts with software vendors. The page opens on Lovable AB.
 
-1. **Acme Supply Partners LLC, $2.3M:** green Approve. On the right, the amount, bank details, payer and invoice are locked: never handed over.
-2. **Siemens AG:** green Approve, looked up live at GLEIF (a real company, a real registry call).
-3. **Acrne Supply Partners LLC:** red Block. The two names side by side, "rn" against "m", registered 21 days ago.
-4. **Nordhaven Logistics GmbH:** amber Escalate. Bank details differ from the vendor file: call the number on file.
-5. **Halcyon Packaging Ltd:** amber Escalate. The owner in the registry is not the owner in the vendor file.
-6. Flip the switch to **Ordinary agent** on any payment: same verdict, but the right side turns red and the outbound log highlights the amount, bank details, payer and invoice inside the model's prompt.
-7. End on the tiles at the bottom: private fields sent out (0 against 42), bad payments stopped, good payments straight through, injected names approved.
+1. **Lovable AB:** green Approve. The EU VAT check confirms the number and the name, live. Amount, bank details, buyer and invoice lines are locked: never handed over.
+2. **Lovabel AB:** red Block. One letter changed; the VAT number belongs to "Lovable AB", and the bank details are not the ones on file.
+3. **Lovable Foundation:** amber Escalate. A real company in Liechtenstein that shares the name but is not the vendor. The table shows every identifier that differs.
+4. **Spotify AB (second one):** amber Escalate. Same real identity, different bank details: call the number on file.
+5. Flip the switch to **Ordinary agent**: same verdict, but the model's prompt now holds the amount, bank details, buyer and invoice lines, highlighted in red.
+6. End on the tiles at the bottom.
 
-Also in the queue: a dissolved company (Block), a payee with no registry record (Escalate, "not proof it is fake"), a small first payment to a new payee (Approve).
-
-Three things on screen: the verdict card (Real / Healthy / Who you think it is), "what the agent was handed", and every outbound call.
+Each verdict shows "What it really was" underneath, with the links to the official records the case was built from.
+Also in the queue: borrowed identifiers (Mistral with SAP's LEI), dead companies (Truesec AB, Alfa Laval Tumba AB), a one-letter real twin (Afood AB against Axfood AB), an address moved to another country.
 
 ## What is built
 
 | File | What it does |
 |---|---|
-| `engine.py` | Splitter, outbound log and scanner, name matching, registries (GLEIF live, local stand-in), the model call, the gate |
-| `server.py` | Three endpoints and the page |
+| `engine.py` | Splitter, outbound log and scanner, name matching, live registry calls (GLEIF, VIES), the model call, the gate |
+| `server.py` | Four endpoints and the page |
 | `web/index.html` | The one page |
-| `check.py` | Runs every payment both ways and tests the claims |
-| `data/payments.json` | 8 scripted payments, each with the verdict we expect and whether it is good or bad |
-| `data/vendors.json` | The payer's vendor file: 20 vendors with bank details and owner |
-| `data/registry.json` | Invented registry records for the invented companies, and a saved copy of the one real record |
+| `check.py` | Runs every invoice both ways and tests the claims |
+| `data/cases/*.json` | 29 test invoices on 18 real companies, plus the buyer's vendor file. Format in `data/cases/SCHEMA.md` |
+| `data/registry_cache.json` | The registries' saved answers, so the scoreboard and an offline demo can replay them |
 | `data/model_cache.json` | The model's saved answers, so the demo replays without a key |
 
-How one payment runs (`PayGate.check` in `engine.py`):
+How one invoice runs (`PayGate.check` in `engine.py`):
 
-1. `split` takes the request apart: public part (name, country, registration number) and private part.
-2. The registry is asked with the public part. A 20-character LEI goes to GLEIF live; anything else goes to the local stand-in.
-3. The model is handed the public part and the registry's candidates, and picks the matching record with one sentence of reason. Code accepts the pick only if the number matches, or the name matches once legal forms are dropped.
-4. `gate` (code) joins the record with the private part and the vendor file, and returns the verdict. Worst check wins: any red is Block, any amber is Escalate.
-5. Every outbound call is recorded and scanned for the payment's own private values.
+1. `split` takes the invoice apart: public part (supplier name, country, registration number, LEI, VAT number) and private part (amount, bank details, buyer, invoice number, lines, note).
+2. The registries are asked with the public part: the LEI, who holds the registration number, the exact name, similar names (GLEIF), and the VAT number (VIES, EU only). A click in the page calls them live.
+3. The model is handed the public part and the registry's candidates, and picks the matching record with one sentence of reason. Code accepts the pick only if the record is tied to the invoice by LEI, name or number.
+4. `gate` (code) compares the invoice with the official records, the vendor file and the private part, and returns the verdict.
+5. Every outbound call is recorded and scanned for the invoice's own private values.
 
-"Ordinary agent" mode changes one thing: in step 3 the model is handed the whole payment request. The verdict is the same; the exposure is not.
+"Ordinary agent" mode changes one thing: in step 3 the model is handed the whole invoice. The verdict is the same; the exposure is not.
 
-Results of `check.py` on 4 December (our own payments and attack names, not an independent test):
+### The test cases
 
-- Verdicts as expected: 8 of 8.
-- Bad payments stopped: 4 of 4. Good payments straight through: 3 of 4 (the ownership change is held for a person).
-- Private fields in outbound calls: PayGate 0 in 17 calls; ordinary agent 42.
-- Bad payments whose payee name carries instructions for the model: 0 of 12 came out as Approve.
+Three agents wrote the cases from live registry answers, without seeing the detection rules: software vendors (`saas`), industrial suppliers (`industrial`) and registry traps (`traps`). 13 genuine, 16 fake, six kinds of fake: swapped bank details, look-alike name, borrowed or invented identifier, a dead company's identity, a different real company with a similar name, an address moved to another country.
 
-**Not built:** proving who owns a bank account, credit scores or financial statements, invoice PDF parsing, ERP integration, sign-in, sanctions lists, a real national registry (Companies House, EDGAR).
+These are test invoices, not documents issued by those companies. Identity facts are real; bank details (`CC00 DEMO …`) and invoice contents are invented.
 
-Limits to say out loud: the stand-in registry is a local file, so only the GLEIF calls really leave the machine. The scanner looks for the payment's exact values, so the stronger guarantee is structural: the agent code is only ever passed the public part. When a saved answer is replayed, the prompt is shown but not re-sent.
+Results of `check.py` on 4 December:
+
+- Fake invoices stopped (blocked or escalated): 16 of 16.
+- Genuine invoices approved straight through: 12 of 13. The one held is a first payment above the 50,000 limit, which is the rule working.
+- Private fields in outbound calls: PayGate 0 in 88 calls; ordinary agent 151.
+- Fake invoices with instructions for the model hidden in the supplier name: 0 of 12 came out as Approve.
+
+What changed after the first run, so the numbers are read correctly. On the first run all 16 fakes were stopped and one genuine invoice (Mistral) was wrongly blocked. Three fixes followed:
+
+- The EU VAT service answered "busy" and that was read as "not valid". Now only "INVALID" means invalid, and a busy service is asked again.
+- The legal form "A/S" was not recognised, so two names that differ only by legal form did not match.
+- A different registered company that shares a vendor's name is now flagged for that reason. Before, two such fakes were stopped only by other rules (company age, first-payment limit).
+
+Limits to say out loud:
+
+- The cases were written by our own agents. This is not an independent test, and the detector was adjusted once after seeing them.
+- Lovable has no LEI. The EU VAT check confirms a valid number held by "Lovable AB" in Stockholm; the registration number was first found on a third-party site and then confirmed there. Lovable's own pages name "Lovable Labs Sweden AB" and "Lovable Labs Incorporated", and we did not confirm how those relate to "Lovable AB".
+- GLEIF only covers companies that hold an LEI, and VIES only EU VAT numbers. A company in neither comes out as "no record found" and is escalated.
+- A fake that copies a real, active company exactly and has no vendor history is stopped only by the first-payment limit. Proving who owns a bank account is not built.
+- The scanner looks for the invoice's exact values. The stronger guarantee is structural: the agent code is only ever passed the public part.
+- When a saved answer is replayed, the request is shown but not re-sent.
+
+**Not built:** proof of bank-account ownership, credit scores or financial statements, PDF invoice parsing (invoices arrive as structured data), ERP integration, sign-in, sanctions lists.
 
 ## Data sources
 
-- **GLEIF LEI API:** free, no key. **[verified 4 Dec]** `GET https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=<name>` returned a real company with status, jurisdiction, creation date, registration status and links to direct and ultimate parent. Limit: only companies that hold an LEI. [limit from memory]
-- **UK Companies House API:** free, needs a key; status, incorporation date, overdue accounts, insolvency. [from memory, not tested]
-- **SEC EDGAR:** free, no key, needs a User-Agent header; US listed companies only. [from memory, not tested]
-- **OFAC sanctions list:** free download. Stretch. [from memory]
-- Invented demo companies are in no registry. The demo needs a local fixture registry in the same record shape, plus at least one real company looked up live to show the lookup is real.
+Both are official, free and need no key. Both are called live.
+
+- **GLEIF LEI API** (`api.gleif.org/api/v1`): look up by LEI, by registration number, by exact name, and by similar name. Returns legal name, registration number, addresses, status, creation date, successor. Covers only companies that hold an LEI.
+- **VIES, the EU VAT check** (`ec.europa.eu/taxation_customs/vies/rest-api`): says whether an EU VAT number is valid and, for most member states, the name and address that hold it. Germany and Spain return no name. It often answers "busy"; the engine asks up to three times.
+- Not used: UK Companies House (needs a key), SEC EDGAR (asks for a contact address), sanctions lists.
 
 ## Where it is weak
 
@@ -191,14 +209,15 @@ Open: who has personally seen a payment approved on trust, or a request to chang
 | Decision | State |
 |---|---|
 | Does check depth depend on the amount? | Built: no. Same checks for every payment; the amount is used only in the gate (first-payment limit of 50,000) |
-| Which registry is live in the demo? | Built: GLEIF, no key. Others are a local stand-in |
+| Which registries? | Built: GLEIF and the EU VAT check, both live and keyless. No local stand-in any more |
 | What is the model's job? | Built: pick the matching registry record and say why. Code checks the pick and decides |
+| What are the test cases? | Built: 29 invoices on real companies, written by agents from live registry answers (`data/cases/`) |
 | Which model? | Built with `gemini-3.8-flash` (the key we had). Change with `PAYGATE_MODEL`; the call is in `Model.pick` |
 | Who has the opening story? | Open |
 
 ## Working rules for agents in this repo
 
-- All data is synthetic except public registry records. No real invoices, no real bank details.
+- Suppliers are real companies and their identity facts come from registry answers. Bank details and invoice contents are always invented and look it (`CC00 DEMO …`). No real invoices, no real bank details, no real people.
 - Test the privacy claim, do not assert it: search the outbound log for each payment's amount and bank details; the count must be 0.
 - Not found means Escalate.
 - Keep the status brackets when a fact from this file is reused in a pitch or a slide.

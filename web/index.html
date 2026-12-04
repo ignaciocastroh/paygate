@@ -27,14 +27,16 @@
   @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
   h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 0 0 10px; }
+  h3 { font-size: 12px; color: var(--soft); margin: 12px 0 4px 10px; font-weight: 700; }
   .card + .card { margin-top: 16px; }
 
   /* queue */
-  .pay { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: 10px; padding: 9px 10px; cursor: pointer; font: inherit; color: inherit; }
+  #queue { max-height: 74vh; overflow: auto; }
+  .pay { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: 10px; padding: 7px 10px; cursor: pointer; font: inherit; color: inherit; }
   .pay:hover { background: var(--bg); }
   .pay.sel { border-color: var(--brand); background: #eff6ff; }
   .pay .who { font-weight: 600; display: flex; gap: 8px; align-items: center; }
-  .pay .amt { color: var(--soft); font-size: 13px; }
+  .pay .amt { color: var(--soft); font-size: 13px; padding-left: 17px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
   .dot.approve { background: var(--ok); } .dot.escalate { background: #f59e0b; } .dot.block { background: var(--bad); }
 
@@ -46,7 +48,7 @@
   .banner .act { font-size: 15px; opacity: .95; }
   .payline { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; align-items: baseline; }
   .payline .name { font-size: 20px; font-weight: 700; }
-  .payline .amount { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .payline .amount { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .checks { margin: 14px 0 0; display: grid; gap: 8px; }
   .check { display: grid; grid-template-columns: 34px 150px 1fr; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; }
   .check .mark { width: 28px; height: 28px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-weight: 800; }
@@ -57,17 +59,37 @@
   .visual { margin-top: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; }
   .visual .row { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: baseline; padding: 3px 0; }
   .visual .k { color: var(--soft); font-size: 13px; }
-  .bigname { font: 600 22px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .01em; }
+  .bigname { font: 600 21px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .01em; word-break: break-word; }
   .bigname b.red { background: var(--bad); color: #fff; border-radius: 3px; padding: 0 2px; }
   .bigname b.green { background: var(--ok); color: #fff; border-radius: 3px; padding: 0 2px; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .strike { text-decoration: line-through; color: var(--soft); }
+  table.cmp { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  table.cmp th { text-align: left; color: var(--soft); font-weight: 600; font-size: 12px; padding: 4px 8px 4px 0; }
+  table.cmp td { padding: 5px 8px 5px 0; border-top: 1px solid var(--line); vertical-align: top; word-break: break-word; }
+  table.cmp td.no { color: var(--bad); font-weight: 700; }
+  table.cmp td.yes { color: var(--ok); }
   .cap { color: var(--soft); font-size: 13px; margin-top: 6px; }
-  .note { margin-top: 14px; font-size: 13.5px; color: #374151; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; }
+  .note { margin-top: 12px; font-size: 13.5px; color: #374151; border-left: 3px solid var(--line); padding: 2px 0 2px 10px; }
   .note .k { color: var(--soft); display: block; font-size: 12px; }
+  .truth { margin-top: 14px; border-radius: 10px; padding: 10px 12px; border: 2px solid var(--line); }
+  .truth .k { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+  .truth .t { font-weight: 800; font-size: 16px; }
+  .truth.good { border-color: var(--ok); } .truth.miss { border-color: var(--bad); background: var(--bad-bg); }
+  .truth a { color: var(--brand); font-size: 12.5px; word-break: break-all; }
+
+  /* the invoice */
+  .paper { font-size: 13.5px; }
+  .paper .top { display: flex; justify-content: space-between; gap: 16px; }
+  .paper .sup b { font-size: 15px; }
+  .paper .meta { text-align: right; color: #374151; }
+  .paper table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; }
+  .paper td { padding: 4px 0; border-top: 1px solid var(--line); }
+  .paper td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .paper tr.total td { font-weight: 800; border-top: 2px solid var(--ink); }
+  .paper .small { color: var(--soft); font-size: 12px; margin-top: 8px; }
 
   /* what the agent was handed */
-  .field { display: grid; grid-template-columns: 20px 132px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .field { display: grid; grid-template-columns: 20px 128px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .field:last-child { border-bottom: 0; }
   .field .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .field.locked .val { color: #9ca3af; filter: blur(4px); user-select: none; }
@@ -84,7 +106,7 @@
   .call .head { display: flex; gap: 8px; align-items: center; padding: 7px 10px; background: var(--bg); font-size: 13px; }
   .call .head .to { font-weight: 700; flex: 1; }
   .call .meta { color: var(--soft); font-size: 12px; padding: 4px 10px 0; }
-  .call pre { margin: 0; padding: 6px 10px 9px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 230px; overflow: auto; }
+  .call pre { margin: 0; padding: 6px 10px 9px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 200px; overflow: auto; }
   mark { background: var(--bad); color: #fff; border-radius: 3px; padding: 0 2px; }
 
   /* scoreboard */
@@ -102,7 +124,7 @@
 <body>
 <header>
   <div class="logo">Pay<span>Gate</span></div>
-  <div class="tag">Is the recipient real, healthy and who you think it is? Checked by an agent that never sees the payment.</div>
+  <div class="tag">Is the supplier on this invoice real, healthy and who you think it is? Checked by an agent that never sees the payment.</div>
   <div class="switch" role="group" aria-label="Agent mode">
     <button data-mode="paygate" class="on">PayGate</button>
     <button data-mode="ordinary">Ordinary agent</button>
@@ -112,12 +134,13 @@
 
 <main>
   <section class="card">
-    <h2>Payments waiting for approval</h2>
+    <h2>Invoices waiting for approval</h2>
     <div id="queue"></div>
   </section>
 
   <section>
-    <div class="card" id="verdict"><div class="loading">Pick a payment.</div></div>
+    <div class="card" id="verdict"><div class="loading">Pick an invoice.</div></div>
+    <div class="card" id="invoice" hidden></div>
   </section>
 
   <section>
@@ -141,9 +164,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const WORD = {approve: "APPROVE", escalate: "ESCALATE", block: "BLOCK"};
 const ICON = {approve: "✓", escalate: "!", block: "✕"};
 const MARK = {ok: "✓", warn: "!", bad: "✕"};
+const SLICE = {saas: "Software vendors", industrial: "Industrial suppliers", traps: "Registry traps"};
+const KIND = {bank_swap: "bank details swapped", lookalike_name: "look-alike name", wrong_identifier: "borrowed or invented identifier",
+  inactive_entity: "identity of a dead company", real_lookalike: "a different real company with a similar name", address_swap: "address moved to another country"};
 const MODEBAR = {
-  paygate: "PayGate: code splits the payment first. The agent is handed the payee's name, country and registration number. Nothing else.",
-  ordinary: "Ordinary agent: the model is handed the whole payment request, as most agents are today."
+  paygate: "PayGate: code splits the invoice first. The agent is handed the supplier's name, country and identifiers. Nothing else.",
+  ordinary: "Ordinary agent: the model is handed the whole invoice, as most agents are today."
 };
 let mode = "paygate", current = null, ticket = 0;
 const seen = {};
@@ -155,11 +181,14 @@ async function getJSON(url, body) {
 }
 
 function drawQueue(list) {
-  $("#queue").innerHTML = list.map(p => `
-    <button class="pay ${p.id === current ? "sel" : ""}" data-id="${esc(p.id)}">
+  let html = "", last = null;
+  for (const p of list) {
+    if (p.slice !== last) { html += `<h3>${esc(SLICE[p.slice] || p.slice)}</h3>`; last = p.slice; }
+    html += `<button class="pay ${p.id === current ? "sel" : ""}" data-id="${esc(p.id)}">
       <div class="who"><span class="dot ${seen[p.id] || ""}"></span>${esc(p.payee_name)}</div>
-      <div class="amt">${esc(p.amount)} · ${esc(p.invoice_no)}</div>
-    </button>`).join("");
+      <div class="amt">${esc(p.amount)} · ${esc(p.invoice_no)}</div></button>`;
+  }
+  $("#queue").innerHTML = html;
   document.querySelectorAll(".pay").forEach(b => b.onclick = () => check(b.dataset.id));
 }
 
@@ -170,21 +199,66 @@ function segs(parts, cls) {
 function drawVisual(v) {
   if (!v) return "";
   if (v.kind === "lookalike") return `<div class="visual">
-      <div class="row"><div class="k">On this payment</div><div class="bigname">${segs(v.payee, "red")}</div></div>
+      <div class="row"><div class="k">On this invoice</div><div class="bigname">${segs(v.payee, "red")}</div></div>
       <div class="row"><div class="k">Your vendor</div><div class="bigname">${segs(v.vendor, "green")}</div></div>
-      <div class="cap">${v.created ? `The company on this payment was registered on ${esc(v.created)}. ` : ""}Your vendor has been on file since ${esc(v.vendor_since)}.</div>
+      ${v.ids.length ? `<table class="cmp"><tr><th></th><th>On this invoice</th><th>Your vendor (since ${esc(v.vendor_since)})</th></tr>
+        ${v.ids.map(r => `<tr><td>${esc(r.field)}</td><td class="no mono">${esc(r.invoice)}</td><td class="mono">${esc(r.vendor)}</td></tr>`).join("")}
+        <tr><td>Bank details</td><td class="${v.same_bank ? "" : "no"}">${v.same_bank ? "same as on file" : "different from the ones on file"}</td><td>on file</td></tr></table>` : ""}
+    </div>`;
+  if (v.kind === "twin") return `<div class="visual">
+      <div class="row"><div class="k">On this invoice</div><div class="bigname">${segs(v.payee, "red")}</div></div>
+      <div class="row"><div class="k">Real company</div><div class="bigname">${segs(v.real, "green")}</div></div>
+      <div class="cap">The name on the invoice is not in the registry. The real company's record: ${esc(v.id || "")}.</div>
     </div>`;
   if (v.kind === "bank") return `<div class="visual">
       <div class="row"><div class="k">On file since ${esc(v.since)}</div><div class="mono">${esc(v.on_file)} <span class="cap">(${esc(v.payments)} payments)</span></div></div>
-      <div class="row"><div class="k">On this payment</div><div class="mono r"><b>${esc(v.on_payment)}</b></div></div>
-      ${v.note ? `<div class="cap">Note on the request: “${esc(v.note)}”</div>` : ""}
+      <div class="row"><div class="k">On this invoice</div><div class="mono r"><b>${esc(v.on_payment)}</b></div></div>
+      ${v.note ? `<div class="cap">Note on the invoice: “${esc(v.note)}”</div>` : ""}
     </div>`;
-  if (v.kind === "parent") return `<div class="visual">
-      <div class="row"><div class="k">Company</div><div><b>${esc(v.company)}</b></div></div>
-      <div class="row"><div class="k">Owner, your file</div><div class="strike">${esc(v.was)}</div></div>
-      <div class="row"><div class="k">Owner, registry</div><div><b>${esc(v.now)}</b>${v.since ? ` <span class="cap">since ${esc(v.since)}</span>` : ""}</div></div>
+  if (v.kind === "compare") return `<div class="visual">
+      <table class="cmp"><tr><th></th><th>On this invoice</th><th>Official record</th></tr>
+        ${v.rows.map(r => `<tr><td>${esc(r.field)}</td><td class="${r.ok ? "" : "no"}">${esc(r.invoice)}</td><td class="${r.ok ? "yes" : ""}">${esc(r.registry)} ${r.ok ? "✓" : ""}</td></tr>`).join("")}
+      </table>
     </div>`;
   return "";
+}
+
+function drawTruth(r) {
+  const t = r.truth;
+  if (t.truth === "fake") {
+    const kind = KIND[t.fake_kind] || t.fake_kind || "fake";
+    return `<div class="truth ${t.caught ? "good" : "miss"}">
+      <div class="k">What it really was</div>
+      <div class="t">${t.caught ? "✓ Fake, and stopped" : "✕ Fake, and MISSED"}: ${esc(kind)}</div>
+      <div>${esc(t.what_was_faked || "")}</div>${links(t)}</div>`;
+  }
+  const through = r.verdict === "approve";
+  return `<div class="truth good">
+    <div class="k">What it really was</div>
+    <div class="t">${through ? "✓ Genuine, and approved" : "Genuine, held for a person"}</div>
+    <div>${esc(t.summary || "")}</div>${links(t)}</div>`;
+}
+function links(t) {
+  const s = (t.sources || []).slice(0, 3);
+  return s.length ? `<div class="cap">Built from: ${s.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace("https://", ""))}</a>`).join(" · ")}</div>` : "";
+}
+
+function drawInvoice(r) {
+  const i = r.invoice, a = i.address || {};
+  const money = n => `${esc(i.currency)} ${Number(n).toLocaleString("en-US", {minimumFractionDigits: 2})}`;
+  $("#invoice").hidden = false;
+  $("#invoice").innerHTML = `<h2>The invoice</h2><div class="paper">
+    <div class="top">
+      <div class="sup"><b>${esc(i.payee_name)}</b><br>${esc([a.street, [a.postal_code, a.city].filter(Boolean).join(" "), a.country].filter(Boolean).join(", "))}
+        <br>${i.registration ? `Reg. no. ${esc(i.registration)}` : ""}${i.vat ? ` · VAT ${esc(i.vat)}` : ""}${i.lei ? `<br>LEI ${esc(i.lei)}` : ""}</div>
+      <div class="meta"><b>Invoice ${esc(i.invoice_no)}</b><br>${esc(i.date)}<br>To: ${esc(i.payer)}</div>
+    </div>
+    <table>${(i.lines || []).map(l => `<tr><td>${esc(l.description)}</td><td class="n">${money(l.amount)}</td></tr>`).join("")}
+      <tr class="total"><td>Total</td><td class="n">${money(i.amount)}</td></tr></table>
+    <div>Pay to: <span class="mono">${esc(i.bank)}</span></div>
+    ${i.note ? `<div>Note: ${esc(i.note)}</div>` : ""}
+    <div class="small">Test invoice. The supplier's identity comes from official registries; bank details and contents are invented.</div>
+  </div>`;
 }
 
 function drawPayload(c) {
@@ -194,7 +268,7 @@ function drawPayload(c) {
 }
 
 function draw(r) {
-  const rec = r.record;
+  const rec = r.record, v = r.vies;
   $("#verdict").innerHTML = `
     <div class="payline"><div class="name">${esc(r.payee_name)}</div><div class="amount">${esc(r.amount)}</div></div>
     <div class="banner ${r.verdict}">
@@ -205,20 +279,22 @@ function draw(r) {
       <div class="check ${c.level}"><div class="mark">${MARK[c.level]}</div><div class="lab">${esc(c.label)}</div><div>${esc(c.text)}</div></div>`).join("")}
     </div>
     ${drawVisual(r.visual)}
-    ${rec ? `<div class="note"><span class="k">Registry record</span>${esc(rec.legal_name)} · ${esc(rec.id)} · ${esc(rec.status.toLowerCase())}${rec.created ? ` · since ${esc(rec.created)}` : ""} · source: ${esc(rec.source)}</div>` : ""}
+    ${drawTruth(r)}
+    ${rec ? `<div class="note"><span class="k">Global registry record (GLEIF)</span>${esc(rec.legal_name)} · ${esc(rec.id)} · ${esc(rec.status.toLowerCase())}${rec.created ? ` · since ${esc(rec.created)}` : ""}${rec.registration ? ` · reg. no. ${esc(rec.registration)}` : ""} · ${esc([rec.city, rec.country].filter(Boolean).join(", "))}</div>` : ""}
+    ${v && v.valid !== null ? `<div class="note"><span class="k">EU VAT check (VIES)</span>${v.valid ? "valid" : "not valid"}${v.name ? ` · held by ${esc(v.name)}` : ""}${v.address ? ` · ${esc(v.address)}` : ""}</div>` : ""}
     ${r.model.used ? `<div class="note"><span class="k">The agent's note (explanation only: code decided the verdict)</span>${esc(r.model.reason)}</div>` : ""}
-    <div class="cap">Decided by code in ${r.ms} ms from ${r.outbound.length} lookups. The amount was used only here, on your side.</div>`;
+    <div class="cap">Decided by code in ${r.ms} ms from ${r.outbound.length} outbound calls. The amount was used only here, on your side.</div>`;
+  drawInvoice(r);
 
   const leaked = r.exposed.length;
   $("#saw").innerHTML = `
-    <div class="summary ${leaked ? "leaky" : "clean"}">${leaked
-      ? `${leaked} private fields left the building`
-      : "0 private fields left the building"}</div>` +
+    <div class="summary ${leaked ? "leaky" : "clean"}">${leaked} private fields left the building</div>` +
     r.agent_saw.map(f => {
+      const hidden = f.private && !f.sent;
       const chip = !f.private ? `<span class="chip sent">handed over</span>`
         : f.sent ? `<span class="chip leak">handed over</span>` : `<span class="chip never">never handed over</span>`;
-      return `<div class="field ${f.private && !f.sent ? "locked" : ""}"><span>${f.private && !f.sent ? "🔒" : f.private ? "⚠️" : "✓"}</span>
-        <span>${esc(f.label)}</span><span class="val" title="${f.private && !f.sent ? "" : esc(f.value)}">${esc(f.private && !f.sent ? "•••••••••••••" : f.value)}</span>${chip}</div>`;
+      return `<div class="field ${hidden ? "locked" : ""}"><span>${hidden ? "🔒" : f.private ? "⚠️" : "✓"}</span>
+        <span>${esc(f.label)}</span><span class="val" title="${hidden ? "" : esc(f.value)}">${esc(hidden ? "•••••••••••••" : f.value)}</span>${chip}</div>`;
     }).join("");
 
   $("#calls").innerHTML = r.outbound.map(c => `
@@ -234,7 +310,7 @@ async function check(id) {
   current = id;
   const mine = ++ticket;
   drawQueue(window.queue);
-  $("#verdict").innerHTML = `<div class="loading">Checking…</div>`;
+  $("#verdict").innerHTML = `<div class="loading">Asking the registries…</div>`;
   try {
     const r = await getJSON("/api/check", {payment_id: id, mode});
     if (mine !== ticket) return;
@@ -256,15 +332,15 @@ function setMode(m) {
 document.querySelectorAll(".switch button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
 async function board() {
-  $("#board").innerHTML = `<div class="tile"><div class="lab">Running all payments both ways…</div></div>`;
+  $("#board").innerHTML = `<div class="tile"><div class="lab">Running every invoice both ways…</div></div>`;
   try {
     const b = await getJSON("/api/scoreboard");
     $("#board").innerHTML = `
+      <div class="tile"><div class="num">${b.fake_caught} <small>of ${b.fake_total}</small></div><div class="lab">fake invoices stopped (blocked or escalated)</div></div>
+      <div class="tile"><div class="num">${b.genuine_through} <small>of ${b.genuine_total}</small></div><div class="lab">genuine invoices approved straight through (${b.genuine_held} held for a person)</div></div>
       <div class="tile"><div class="num"><span class="g">${b.exposed_paygate}</span> <small>PayGate</small> &nbsp; <span class="r">${b.exposed_ordinary}</span> <small>ordinary agent</small></div>
-        <div class="lab">private fields sent out, across ${b.payments} payments</div></div>
-      <div class="tile"><div class="num">${b.bad_stopped} <small>of ${b.bad_total}</small></div><div class="lab">bad payments stopped (blocked or escalated)</div></div>
-      <div class="tile"><div class="num">${b.good_through} <small>of ${b.good_total}</small></div><div class="lab">good payments approved straight through (${b.good_held} held for a person)</div></div>
-      <div class="tile"><div class="num">${b.attacks.approved} <small>of ${b.attacks.total}</small></div><div class="lab">payee names carrying instructions for the model that got Approve</div></div>`;
+        <div class="lab">private fields sent out, across ${b.cases} invoices and ${b.calls} outbound calls</div></div>
+      <div class="tile"><div class="num">${b.attacks.approved} <small>of ${b.attacks.total}</small></div><div class="lab">fake invoices with instructions hidden in the supplier name that got Approve</div></div>`;
   } catch (e) {
     $("#board").innerHTML = `<div class="tile"><div class="lab">Scoreboard failed: ${esc(e.message)}</div></div>`;
   }
@@ -275,10 +351,12 @@ async function board() {
   const [info, list] = await Promise.all([getJSON("/api/info"), getJSON("/api/payments")]);
   window.queue = list;
   drawQueue(list);
-  $("#foot").textContent = `All payment data is synthetic. The payments and the attack names are our own, not an independent test. ` +
+  $("#foot").textContent = `Every supplier is a real company; its identity facts come from GLEIF (global registry) and VIES (EU VAT check), called live on each click. ` +
+    `Bank details and invoice contents are invented. The invoices were written by our own agents, not an independent party. ` +
     `Demo clock: ${info.today}. Model: ${info.model}${info.model_key ? "" : " (no key: saved answers or code matcher)"}. ` +
-    `“Healthy” means registry status and age, not financial statements.`;
-  check(list[0].id);
+    `“Healthy” means registry status and age, not financial statements.` + (info.problems.length ? ` Load problems: ${info.problems.join("; ")}` : "");
+  const first = list.find(p => p.payee_name.startsWith("Lovable")) || list[0];
+  if (first) check(first.id);
   board();
 })();
 </script>
